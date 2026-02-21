@@ -1,5 +1,7 @@
 # JavaScript SDK — byteark-sdk
 
+> **⛔ Server-side only (Node.js).** This SDK must be used in server-side JavaScript (Node.js, Deno, Bun). Never use it in frontend/browser code — the `access_secret` would be exposed to users.
+
 ## Install
 
 ```bash

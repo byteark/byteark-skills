@@ -9,6 +9,8 @@ Signed URLs protect video and streaming content by requiring a cryptographic sig
 
 **Language-agnostic principle:** The signing algorithm (ByteArk Signature Version 2, `ark-v2`) is fully documented in [references/algorithm.md](references/algorithm.md) with pseudocode. Claude can implement signing in **any** language. The official SDKs (JS, PHP, Go) are convenience wrappers around this same algorithm.
 
+> **⛔ Server-side only:** Signed URLs must be generated on the server. Never sign URLs in frontend/browser code — this would expose the `access_secret`, allowing anyone to generate their own signed URLs and bypass content protection entirely.
+
 ## When to Use
 
 - **VOD protection** — sign individual video URLs (MP4, HLS manifest)
@@ -203,9 +205,9 @@ The JS and Go SDKs support verifying a signed URL (PHP does not — see [algorit
 
 When implementing signed URLs:
 
-1. Store `access_id` and `access_secret` in environment variables — never hardcode
-2. Set appropriate `default_age` (shorter = more secure, longer = more user-friendly)
-3. Use `path_prefix` for all HLS content (both VOD and live)
-4. Add `client_ip` restriction for premium content when the client IP is known
-5. Add `geo_allow`/`geo_block` for region-restricted content
-6. Generate signed URLs server-side — never expose the `access_secret` to clients
+1. **Generate signed URLs server-side only** — never expose the `access_secret` in frontend/browser code
+2. Store `access_id` and `access_secret` in environment variables — never hardcode
+3. Set appropriate `default_age` (shorter = more secure, longer = more user-friendly)
+4. Use `path_prefix` for all HLS content (both VOD and live)
+5. Add `client_ip` restriction for premium content when the client IP is known
+6. Add `geo_allow`/`geo_block` for region-restricted content
