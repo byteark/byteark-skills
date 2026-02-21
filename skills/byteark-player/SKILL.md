@@ -7,6 +7,8 @@ description: ByteArk Player integration for HTML5 video playback. Supports HLS, 
 
 HTML5 video player built on Video.js v7. Supports HLS adaptive bitrate streaming, MP4 playback, DRM content protection (Widevine + FairPlay), and a plugin ecosystem for ads, analytics, thumbnails, and more.
 
+**Cross-framework principle:** React, Vue, and Angular packages are thin wrappers around the same HTML5 player core. ALL features, options, and plugins work identically across every framework — the options object is passed through to the core player. Any feature shown in HTML examples applies to all frameworks by placing the same options in that framework's configuration.
+
 ## Framework Selection
 
 Choose the reference file matching the target framework:
@@ -23,7 +25,8 @@ Cross-cutting references (used by all frameworks):
 | Topic | File |
 |-------|------|
 | Player methods, events, errors, DRM, quality levels | [references/api-reference.md](references/api-reference.md) |
-| Plugin configuration (Ads, Lighthouse, Storyboard, etc.) | [references/plugins.md](references/plugins.md) |
+| Plugin configuration (Ads, Lighthouse, Storyboard, VR, DRM) | [references/plugins.md](references/plugins.md) |
+| Features (autoplay, playlist, share, language, recommendations, etc.) | [references/features.md](references/features.md) |
 
 Read the relevant framework file first, then consult api-reference.md or plugins.md as needed.
 
@@ -56,7 +59,7 @@ All frameworks share these options. In React they are passed as individual props
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `autoplay` | `boolean \| 'muted' \| 'play' \| 'any'` | `true` | Autoplay behavior |
+| `autoplay` | `boolean \| 'muted' \| 'play' \| 'any' \| 'viewable' \| 'focus'` | `true` | Autoplay behavior (see [features.md](references/features.md#autoplay)) |
 | `aspectRatio` | `string` | - | Aspect ratio for fluid mode (e.g. `'16:9'`) |
 | `autoplayadsmuted` | `boolean` | - | Autoplay ads muted |
 | `autoSeekToLiveEdge` | `boolean` | - | Auto-seek to live edge for live streams |
@@ -78,11 +81,21 @@ All frameworks share these options. In React they are passed as individual props
 | `preload` | `'none' \| 'metadata' \| 'auto'` | - | Preload behavior |
 | `responsive` | `boolean` | - | Auto show/hide controls based on size |
 | `seekButtons` | `boolean` | `false` | Show 10-second seek buttons |
-| `share` | `{ url: string; listener: () => void }` | - | Share button config |
+| `share` | `{ url: string; listener: (type: string) => void }` | - | Share button config (see [features.md](references/features.md#share-button)) |
 | `skipIntroButton` | `{ time: number }` | - | Skip intro button at given time |
 | `sources` | `ByteArkPlayerSource[]` | - | Video sources array |
+| `autoRotate` | `boolean` | `false` | Auto landscape on fullscreen (mobile only) |
+| `crossorigin` | `string` | - | CORS setting (`'anonymous'`); required for VR |
+| `disablePictureInPicture` | `boolean` | `false` | Disable Picture-in-Picture |
+| `enableNextClipUI` | `boolean` | `false` | Show "next clip" countdown between playlist items |
+| `language` | `string` | `'en'` | UI language (`'en'` or `'th'`) |
+| `languages` | `object` | - | Override UI text strings (see [features.md](references/features.md#language--localization)) |
+| `playlist` | `PlaylistItem[]` | - | Playlist items (see [features.md](references/features.md#playlist)) |
+| `playlistIndex` | `number` | `0` | Starting playlist item index |
+| `playlistRepeat` | `boolean` | `false` | Loop playlist after last item |
+| `recommendations` | `RecommendationItem[]` | - | End-of-video suggestions (see [features.md](references/features.md#recommendations)) |
 | `volume` | `number` | - | Initial volume (0-1) |
-| `errors` | `Record<string, { imageUrl: string; message: string }>` | - | Custom error screens |
+| `errors` | `Record<string, { imageUrl: string; message: string }>` | - | Custom error screens keyed by HTTP status code (see [features.md](references/features.md#error-display)) |
 
 ## Source Object
 
@@ -199,6 +212,45 @@ ByteArk Player requires browser APIs and cannot render on the server.
 - **Next.js**: Use `dynamic(() => import(...), { ssr: false })`. See [references/react.md](references/react.md).
 - **Nuxt.js**: Use `<ClientOnly>` wrapper or `.client.vue` convention. See [references/vue.md](references/vue.md).
 - **Angular**: SSR is handled automatically via `isPlatformBrowser()` check. See [references/angular.md](references/angular.md).
+
+### Playlist
+
+```typescript
+{
+  playlistRepeat: true,
+  enableNextClipUI: true,
+  playlist: [
+    { title: 'Ep 1', src: 'https://example.com/ep1.m3u8', type: 'application/x-mpegURL' },
+    { title: 'Ep 2', src: 'https://example.com/ep2.m3u8', type: 'application/x-mpegURL' }
+  ]
+}
+```
+
+See [references/features.md](references/features.md#playlist) for full playlist API, events, and item shape.
+
+### VR / 360 Video
+
+```typescript
+{
+  disablePictureInPicture: true,
+  crossorigin: 'anonymous',
+  plugins: { vr: { projection: '360', motionControls: true } }
+}
+```
+
+Set the source via `player.src()` in the `onReady` callback. See [references/plugins.md](references/plugins.md#vr-vr360-video) for all projection types and options.
+
+### Recommendations
+
+```typescript
+{
+  recommendations: [
+    { title: 'Next Video', poster: 'https://example.com/thumb.jpg', url: 'https://example.com/next' }
+  ]
+}
+```
+
+See [references/features.md](references/features.md#recommendations) for the full recommendation item shape.
 
 ### Custom XHR Headers (Authentication)
 

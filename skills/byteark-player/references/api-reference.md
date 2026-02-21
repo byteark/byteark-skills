@@ -8,7 +8,9 @@
 - [Error Handling](#error-handling)
 - [Error Codes](#error-codes)
 - [Quality Levels API](#quality-levels-api)
+- [Playlist API](#playlist-api)
 - [DRM](#drm)
+- [DRM Source Configuration](#drm-source-configuration)
 - [Browser Compatibility](#browser-compatibility)
 
 ## Player Methods
@@ -108,6 +110,41 @@ player.off('pause', handler)
 | `leavepictureinpicture` | Left Picture-in-Picture |
 | `resize` | Player dimensions changed |
 | `texttrackchange` | Text track changed |
+
+### Ad Events
+
+Requires the `bytearkAds` plugin. See [plugins.md](plugins.md#bytearkads-advertising) for plugin configuration.
+
+| Event | Description |
+|-------|-------------|
+| `ads-ready` | Ad framework ready |
+| `ads-ad-started` | Ad playback started |
+| `ads-ad-ended` | Ad playback ended |
+| `ads-pause` | Ad paused |
+| `ads-play` | Ad resumed |
+| `ads-first-quartile` | Ad reached 25% |
+| `ads-midpoint` | Ad reached 50% |
+| `ads-third-quartile` | Ad reached 75% |
+| `ads-complete` | Ad completed (100%) |
+| `ads-click` | Ad clicked |
+| `ads-impression` | Ad impression recorded |
+| `ads-error` | Ad error occurred |
+| `ads-skipped` | Ad skipped by user |
+| `ads-all-pods-completed` | All ad pods completed |
+| `ads-content-pause-requested` | Content pause for ad break |
+| `ads-content-resume-requested` | Content resume after ad break |
+| `ads-loaded` | Ad creative loaded |
+| `ads-volume-change` | Ad volume changed |
+
+### Playlist Events
+
+Requires the `playlist` option. See [features.md](features.md#playlist) for playlist configuration.
+
+| Event | Description |
+|-------|-------------|
+| `playlistchange` | Playlist array changed |
+| `playlistitemchange` | Current playlist item changed |
+| `playlistended` | All playlist items finished (when `playlistRepeat` is false) |
 
 ### Error Events
 
@@ -221,6 +258,40 @@ Pass `-1` or no argument to switch back to auto quality selection:
 player.qualityLevel(-1)
 ```
 
+## Playlist API
+
+Requires the `playlist` option. See [features.md](features.md#playlist) for playlist configuration and item shape.
+
+### Playlist Methods
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `playlist()` | `() => PlaylistItem[]` | Get current playlist |
+| `playlist(items)` | `(items: PlaylistItem[]) => void` | Set new playlist |
+| `playlist.currentItem()` | `() => number` | Get current item index |
+| `playlist.currentItem(index)` | `(index: number) => void` | Jump to item by index |
+| `playlist.next()` | `() => void` | Play next item |
+| `playlist.previous()` | `() => void` | Play previous item |
+| `playlist.first()` | `() => void` | Play first item |
+| `playlist.last()` | `() => void` | Play last item |
+
+### Playlist Usage Example
+
+```typescript
+player.on('ready', function () {
+  // Get current playlist
+  var items = player.playlist()
+
+  // Jump to third item
+  player.playlist.currentItem(2)
+
+  // Listen for item changes
+  player.on('playlistitemchange', function () {
+    console.log('Now playing item:', player.playlist.currentItem())
+  })
+})
+```
+
 ## DRM
 
 ### Checking DRM Support
@@ -282,3 +353,75 @@ const drmSupport = await window.bytearkPlayer.isBrowserSupportDrm()
 | Edge (Chromium) | Yes | No |
 | Safari (macOS) | No | Yes |
 | iOS Safari | No | Yes |
+
+## DRM Source Configuration
+
+Requires the `bytearkShaka` plugin. See [plugins.md](plugins.md#bytearkshaka-drm). HTTPS is required for all DRM playback.
+
+### Widevine Source Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `drm.widevine.url` | `string` | Yes | License server URL |
+| `drm.widevine.serverCertificateUrl` | `string` | No | Server certificate URL (improves handshake) |
+| `drm.widevine.videoRobustness` | `string` | No | Video robustness level |
+| `drm.widevine.audioRobustness` | `string` | No | Audio robustness level |
+| `drm.widevine.licenseRequestHeaders` | `Record<string, string>` | No | Custom headers for license requests |
+
+**Robustness levels** (highest to lowest): `HW_SECURE_ALL`, `HW_SECURE_DECODE`, `HW_SECURE_CRYPTO`, `SW_SECURE_DECODE`, `SW_SECURE_CRYPTO`
+
+### Widevine Example
+
+```typescript
+{
+  plugins: { bytearkShaka: {} },
+  sources: [{
+    src: 'https://example.com/video.mpd',
+    type: 'application/dash+xml',
+    title: 'DRM Video',
+    drm: {
+      widevine: {
+        url: 'https://license.example.com/widevine',
+        serverCertificateUrl: 'https://license.example.com/cert',
+        videoRobustness: 'SW_SECURE_DECODE',
+        audioRobustness: 'SW_SECURE_CRYPTO',
+        licenseRequestHeaders: {
+          'X-Custom-Token': 'my-auth-token'
+        }
+      }
+    }
+  }]
+}
+```
+
+### FairPlay Source Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `drm.fairplay.certificateUrl` | `string` | Yes | FairPlay certificate URL |
+| `drm.fairplay.processSpcUrl` | `string` | Yes | License/SPC processing URL |
+| `drm.fairplay.extractContentId` | `(initData: string) => string` | No | Custom content ID extractor |
+| `drm.fairplay.extractKey` | `(response: ArrayBuffer) => ArrayBuffer` | No | Custom key extractor from license response |
+| `drm.fairplay.licenseRequestHeaders` | `Record<string, string>` | No | Custom headers for license requests |
+
+### FairPlay Example
+
+```typescript
+{
+  plugins: { bytearkShaka: {} },
+  sources: [{
+    src: 'https://example.com/video.m3u8',
+    type: 'application/x-mpegURL',
+    title: 'DRM Video',
+    drm: {
+      fairplay: {
+        certificateUrl: 'https://license.example.com/fairplay/cert',
+        processSpcUrl: 'https://license.example.com/fairplay/license',
+        licenseRequestHeaders: {
+          'X-Custom-Token': 'my-auth-token'
+        }
+      }
+    }
+  }]
+}
+```

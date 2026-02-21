@@ -14,6 +14,16 @@
 - [Live Streaming](#live-streaming)
 - [Audio Only](#audio-only)
 - [Custom XHR (Auth Headers)](#custom-xhr-auth-headers)
+- [Context Menu](#context-menu)
+- [Share Button](#share-button)
+- [Skip Intro](#skip-intro)
+- [Autorotate](#autorotate)
+- [Language](#language)
+- [Error Display](#error-display)
+- [DRM](#drm)
+- [Playlist](#playlist)
+- [VR / 360 Video](#vr--360-video)
+- [Recommendations](#recommendations)
 - [Plugins](#plugins)
 - [Multiple Players](#multiple-players)
 - [Cleanup](#cleanup)
@@ -212,6 +222,182 @@ Custom headers:
       }
     }
   }
+}
+```
+
+## Context Menu
+
+Add custom items to the right-click menu. See [features.md](features.md#context-menu) for full details.
+
+```javascript
+{
+  menu: [
+    {
+      label: 'Report Issue',
+      listener: function (player) {
+        window.open('https://example.com/report')
+      }
+    }
+  ]
+}
+```
+
+## Share Button
+
+Show a share button with configurable URL and click handler. See [features.md](features.md#share-button).
+
+```javascript
+{
+  share: {
+    url: 'https://example.com/video/123',
+    listener: function (type) {
+      console.log('Shared via:', type)
+    }
+  }
+}
+```
+
+## Skip Intro
+
+Display a "Skip Intro" button at a configured time. See [features.md](features.md#skip-intro).
+
+```javascript
+{
+  skipIntroButton: {
+    time: 90
+  }
+}
+```
+
+## Autorotate
+
+Auto-rotate to landscape on fullscreen (mobile only). See [features.md](features.md#autorotate).
+
+```javascript
+{
+  autoRotate: true
+}
+```
+
+## Language
+
+Set the player UI language and override text strings. See [features.md](features.md#language--localization).
+
+```javascript
+{
+  language: 'th',
+  languages: {
+    th: {
+      'Play': 'เล่น',
+      'Pause': 'หยุด'
+    }
+  }
+}
+```
+
+## Error Display
+
+Customize error screens for HTTP status codes. See [features.md](features.md#error-display).
+
+```javascript
+{
+  errors: {
+    '403': {
+      imageUrl: 'https://example.com/errors/forbidden.png',
+      message: 'You do not have permission to view this content.'
+    },
+    '451': {
+      imageUrl: 'https://example.com/errors/geo.png',
+      message: 'This content is not available in your region.'
+    }
+  }
+}
+```
+
+## DRM
+
+Enable DRM with the `bytearkShaka` plugin. Requires HTTPS. See [plugins.md](plugins.md#bytearkshaka-drm) and [api-reference.md](api-reference.md#drm-source-configuration).
+
+```javascript
+var player = bytearkPlayer('player-container', {
+  plugins: {
+    bytearkShaka: {}
+  },
+  sources: [{
+    src: 'https://example.com/drm-video.mpd',
+    type: 'application/dash+xml',
+    title: 'DRM Video',
+    drm: {
+      widevine: {
+        url: 'https://license.example.com/widevine'
+      }
+    }
+  }]
+})
+```
+
+## Playlist
+
+Play a sequence of videos. See [features.md](features.md#playlist) for playlist API and events.
+
+```javascript
+var player = bytearkPlayer('player-container', {
+  playlistRepeat: true,
+  enableNextClipUI: true,
+  playlist: [
+    {
+      title: 'Episode 1',
+      src: 'https://example.com/ep1.m3u8',
+      type: 'application/x-mpegURL',
+      poster: 'https://example.com/ep1-poster.jpg'
+    },
+    {
+      title: 'Episode 2',
+      src: 'https://example.com/ep2.m3u8',
+      type: 'application/x-mpegURL',
+      poster: 'https://example.com/ep2-poster.jpg'
+    }
+  ]
+})
+```
+
+## VR / 360 Video
+
+Enable VR/360 playback. Set the source in `onReady`. See [plugins.md](plugins.md#vr-vr360-video).
+
+```javascript
+var player = bytearkPlayer('player-container', {
+  disablePictureInPicture: true,
+  crossorigin: 'anonymous',
+  plugins: {
+    vr: {
+      projection: '360',
+      motionControls: true
+    }
+  }
+})
+
+player.on('ready', function () {
+  player.src([{
+    src: 'https://example.com/360-video.m3u8',
+    type: 'application/x-mpegURL'
+  }])
+})
+```
+
+## Recommendations
+
+Show content suggestions at the end of playback. See [features.md](features.md#recommendations).
+
+```javascript
+{
+  recommendations: [
+    {
+      title: 'Related Video',
+      poster: 'https://example.com/thumb.jpg',
+      url: 'https://example.com/watch/related'
+    }
+  ]
 }
 ```
 

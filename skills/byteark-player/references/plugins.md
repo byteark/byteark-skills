@@ -9,7 +9,9 @@ All plugins are configured via the `plugins` option object. The configuration is
     bytearkLighthouse: { /* ... */ },
     bytearkStoryboard: { /* ... */ },
     bytearkVolumeBooster: { /* ... */ },
-    bytearkRetentionChart: { /* ... */ }
+    bytearkRetentionChart: { /* ... */ },
+    bytearkShaka: { /* ... */ },
+    vr: { /* ... */ }
   }
 }
 ```
@@ -21,10 +23,12 @@ All plugins are configured via the `plugins` option object. The configuration is
 - [bytearkStoryboard (Thumbnail Previews)](#bytearkstoryboard-thumbnail-previews)
 - [bytearkVolumeBooster (Volume Amplification)](#bytearkvolumebooster-volume-amplification)
 - [bytearkRetentionChart (Retention Overlay)](#bytearkretentionchart-retention-overlay)
+- [bytearkShaka (DRM)](#bytearkshaka-drm)
+- [vr (VR/360 Video)](#vr-vr360-video)
 
 ## bytearkAds (Advertising)
 
-Google IMA SDK integration for VAST/VPAID ad playback. Supports pre-roll, mid-roll, and post-roll ads.
+Ad playback via Google IMA SDK or Castoola integration. Supports pre-roll, mid-roll, and post-roll ads with VAST/VPAID.
 
 ### Options
 
@@ -32,8 +36,10 @@ Google IMA SDK integration for VAST/VPAID ad playback. Supports pre-roll, mid-ro
 interface ByteArkAdsPluginOptions {
   adTagUrl?: string              // VAST ad tag URL (single ad)
   adsResponse?: string           // Inline VAST 2.0 XML
+  integration?: 'google-ima' | 'castoola'  // Ad integration backend
   showAdMarker?: boolean         // Show ad markers on progress bar
   showControlsForJSAds?: boolean // Show controls during JS-based ads
+  adTagParameters?: Record<string, string>  // Extra query params appended to ad tag URLs
   ads?: Array<{
     adTagUrl?: string
     adsResponse?: string
@@ -59,6 +65,53 @@ The `time` field in the `ads` array supports:
 | `30` | Mid-roll at 30 seconds |
 | `'00:01:30'` | Mid-roll at timecode |
 | `'50%'` | Mid-roll at 50% of duration |
+
+### Ad Tag Macros
+
+Macros in `adTagUrl` are automatically replaced at runtime.
+
+**Google IMA macros:**
+
+| Macro | Description |
+|-------|-------------|
+| `[url]` | Current page URL |
+
+**Castoola macros:**
+
+| Macro | Alias | Description |
+|-------|-------|-------------|
+| `[device_type]` | `[dt]` | Device type |
+| `[operating_system]` | `[os]` | Operating system |
+| `[content_id]` | `[cid]` | Content/video ID |
+| `[content_name]` | `[cnam]` | Content/video name |
+| `[genre]` | `[gnr]` | Content genre |
+
+When `adTagParameters` is set, its key-value pairs are appended as query parameters to all ad tag URLs. If a parameter already exists in the URL, `adTagParameters` takes precedence.
+
+### Ad Events
+
+All ad events are prefixed with `ads-`. Listen via `player.on('ads-*', ...)`.
+
+| Event | Description |
+|-------|-------------|
+| `ads-ready` | Ad framework ready |
+| `ads-ad-started` | Ad playback started |
+| `ads-ad-ended` | Ad playback ended |
+| `ads-pause` | Ad paused |
+| `ads-play` | Ad resumed |
+| `ads-first-quartile` | Ad reached 25% |
+| `ads-midpoint` | Ad reached 50% |
+| `ads-third-quartile` | Ad reached 75% |
+| `ads-complete` | Ad completed (100%) |
+| `ads-click` | Ad clicked |
+| `ads-impression` | Ad impression recorded |
+| `ads-error` | Ad error occurred |
+| `ads-skipped` | Ad skipped by user |
+| `ads-all-pods-completed` | All ad pods completed |
+| `ads-content-pause-requested` | Content pause for ad break |
+| `ads-content-resume-requested` | Content resume after ad break |
+| `ads-loaded` | Ad creative loaded |
+| `ads-volume-change` | Ad volume changed |
 
 ### Autoplay Muted Ads
 
@@ -203,14 +256,16 @@ When using ByteArk-hosted streams, storyboard sprites are typically auto-discove
 
 ## bytearkVolumeBooster (Volume Amplification)
 
-Amplifies audio volume beyond the browser's native 100% limit.
+Amplifies audio volume beyond the browser's native 100% limit using the Web Audio API.
+
+**Browser support:** Chrome, Firefox, Edge. Not supported in Safari (no Web Audio `GainNode` on media elements).
 
 ### Options
 
 ```typescript
 interface ByteArkVolumeBoosterPluginOptions {
   debug?: boolean
-  multiplier: number  // Volume multiplier (e.g. 2 = up to 200%)
+  multiplier?: number  // Max volume multiplier (default: 3, i.e. up to 300%)
 }
 ```
 
@@ -220,7 +275,7 @@ interface ByteArkVolumeBoosterPluginOptions {
 {
   plugins: {
     bytearkVolumeBooster: {
-      multiplier: 2
+      multiplier: 3
     }
   }
 }
@@ -249,3 +304,130 @@ interface ByteArkRetentionChartPluginOptions {
 ```
 
 The retention data is typically provided by ByteArk's analytics backend and rendered as an overlay on the progress bar.
+
+## bytearkShaka (DRM)
+
+Enables DRM playback using Shaka Player as the underlying engine. Supports Widevine (Chrome, Firefox, Edge, Android) and FairPlay (Safari, iOS).
+
+**Requirements:** HTTPS is required for all DRM playback. The page must be served over HTTPS.
+
+### Options
+
+```typescript
+{
+  plugins: {
+    bytearkShaka: {}
+  }
+}
+```
+
+Enable the plugin with an empty object. DRM configuration is specified per-source in the `sources` array. See [api-reference.md](api-reference.md#drm-source-configuration) for Widevine and FairPlay source fields.
+
+### Example
+
+```typescript
+{
+  plugins: {
+    bytearkShaka: {}
+  },
+  sources: [{
+    src: 'https://example.com/drm-video.mpd',
+    type: 'application/dash+xml',
+    title: 'DRM Video',
+    drm: {
+      widevine: {
+        url: 'https://license.example.com/widevine'
+      },
+      fairplay: {
+        certificateUrl: 'https://license.example.com/fairplay/cert',
+        processSpcUrl: 'https://license.example.com/fairplay/license'
+      }
+    }
+  }]
+}
+```
+
+## vr (VR/360 Video)
+
+Enables VR and 360-degree video playback with WebGL rendering. Supports multiple projection types including equirectangular, cubemap, and 180-degree formats.
+
+### Projection Types
+
+| Value | Description |
+|-------|-------------|
+| `'360'` | Equirectangular 360 (default) |
+| `'360_LR'` | 360 side-by-side stereoscopic |
+| `'360_TB'` | 360 top-bottom stereoscopic |
+| `'360_CUBE'` | 360 cubemap |
+| `'180'` | 180-degree video |
+| `'180_LR'` | 180 side-by-side stereoscopic |
+| `'180_MONO'` | 180 monoscopic |
+| `'EAC'` | Equi-angular cubemap |
+| `'EAC_LR'` | EAC side-by-side stereoscopic |
+| `'NONE'` | Standard flat video (disable VR) |
+| `'AUTO'` | Auto-detect from source metadata |
+| `'Sphere'` | Spherical projection |
+| `'Cube'` | Cube projection |
+| `'equirectangular'` | Alias for `'360'` |
+
+### Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `projection` | `string` | `'360'` | Projection type (see table above) |
+| `motionControls` | `boolean` | `true` | Enable device orientation controls (mobile gyroscope) |
+| `forceCardboard` | `boolean` | `false` | Force Google Cardboard VR mode |
+| `sphereDetail` | `number` | `32` | Sphere geometry detail level (higher = smoother) |
+| `omnitone` | `boolean` | `false` | Enable spatial audio via Omnitone |
+| `omnitoneOptions` | `object` | - | Options passed to Omnitone library |
+| `disableIOSNativeFullscreen` | `boolean` | `true` | Disable iOS native fullscreen (recommended for VR) |
+| `debug` | `boolean` | `false` | Enable debug logging |
+
+### Required Player Options
+
+VR content requires these player-level options:
+
+| Option | Value | Reason |
+|--------|-------|--------|
+| `disablePictureInPicture` | `true` | PiP does not support WebGL rendering |
+| `crossorigin` | `'anonymous'` | Required for WebGL texture loading |
+
+**Important:** Set the video source via `player.src()` inside the `onReady` callback rather than in the initial options, to ensure the VR plugin initializes before the source loads.
+
+### Browser Support
+
+| Browser | Support |
+|---------|---------|
+| Chrome (desktop) | Full |
+| Firefox (desktop) | Full |
+| Edge (Chromium) | Full |
+| Safari (macOS) | WebGL only (no WebVR/WebXR) |
+| iOS Safari | Gyroscope + touch controls |
+| Android Chrome | Full + Cardboard VR |
+
+### Example
+
+```typescript
+// Player options
+{
+  disablePictureInPicture: true,
+  crossorigin: 'anonymous',
+  plugins: {
+    vr: {
+      projection: '360',
+      motionControls: true,
+      forceCardboard: false
+    }
+  }
+}
+```
+
+```typescript
+// Set source in onReady callback
+function onReady(player) {
+  player.src([{
+    src: 'https://example.com/360-video.m3u8',
+    type: 'application/x-mpegURL'
+  }])
+}
+```
