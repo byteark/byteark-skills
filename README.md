@@ -4,7 +4,7 @@ Agent skills for integrating [ByteArk](https://www.byteark.com) video platform â
 
 These are read-only knowledge packages that give AI coding agents specialized context about ByteArk products. Each skill contains a `SKILL.md` overview and detailed reference files that the agent loads on demand. Skills don't execute code or make API calls â€” they provide the information agents need to write correct integrations.
 
-Compatible with [Claude Code](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview), [Cursor](https://www.cursor.com), [Windsurf](https://windsurf.com), [Cline](https://cline.bot), and other agents supporting the [Agent Skills](https://skills.sh) standard.
+Compatible with [Claude Code](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview), [Cursor](https://www.cursor.com), [Windsurf](https://windsurf.com), [Cline](https://cline.bot), and other agents supporting the [Agent Skills](https://agentskills.io/) standard.
 
 ## Installation
 
