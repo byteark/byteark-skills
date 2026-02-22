@@ -11,7 +11,7 @@ Receive real-time HTTP POST notifications when video status changes in ByteArk S
 3. Configure:
    - **Name** — webhook identifier
    - **URL** — your HTTP endpoint URL
-   - **Secret Key** — shared secret sent in `X-Byteark-Hooks` header for verification
+   - **Secret Key** — shared secret sent in `X-Byteark-Hook` header for verification
 
 ## Event Types
 
@@ -79,11 +79,11 @@ Webhooks deliver JSON POST requests with the following structure:
 
 ## Security
 
-ByteArk Stream sends the configured secret key in the `X-Byteark-Hooks` HTTP header. **Always verify this header** before processing the webhook.
+ByteArk Stream sends the configured secret key in the `X-Byteark-Hook` HTTP header. **Always verify this header** before processing the webhook.
 
 ```typescript
 function verifyWebhook(req: Request): boolean {
-  const secret = req.headers['x-byteark-hooks'];
+  const secret = req.headers['x-byteark-hook'];
   return secret === process.env.BYTEARK_WEBHOOK_SECRET;
 }
 ```
@@ -100,7 +100,7 @@ const WEBHOOK_SECRET = process.env.BYTEARK_WEBHOOK_SECRET!;
 
 app.post('/webhooks/byteark', (req, res) => {
   // Verify webhook authenticity
-  const secret = req.headers['x-byteark-hooks'];
+  const secret = req.headers['x-byteark-hook'];
   if (secret !== WEBHOOK_SECRET) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
@@ -166,7 +166,7 @@ app.post('/webhooks/byteark', (req, res) => {
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
-  const secret = req.headers.get('x-byteark-hooks');
+  const secret = req.headers.get('x-byteark-hook');
   if (secret !== process.env.BYTEARK_WEBHOOK_SECRET) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
