@@ -1,6 +1,6 @@
 # ByteArk Skills
 
-Agent skills for integrating [ByteArk](https://www.byteark.com) video platform — video player, video stream management, and signed URL generation.
+Agent skills for integrating [ByteArk](https://www.byteark.com) video streaming platform — video player, video management system, and signed URL generation.
 
 These are read-only knowledge packages that give AI coding agents specialized context about ByteArk products. Each skill contains a `SKILL.md` overview and detailed reference files that the agent loads on demand. Skills don't execute code or make API calls — they provide the information agents need to write correct integrations.
 
