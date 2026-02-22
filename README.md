@@ -1,6 +1,6 @@
 # ByteArk Skills
 
-Agent skills for integrating [ByteArk](https://www.byteark.com) video platform — player embedding, stream management, and signed URL generation.
+Agent skills for integrating [ByteArk](https://www.byteark.com) video platform — video player, video stream management, and signed URL generation.
 
 These are read-only knowledge packages that give AI coding agents specialized context about ByteArk products. Each skill contains a `SKILL.md` overview and detailed reference files that the agent loads on demand. Skills don't execute code or make API calls — they provide the information agents need to write correct integrations.
 
@@ -9,7 +9,7 @@ Compatible with [Claude Code](https://docs.anthropic.com/en/docs/agents-and-tool
 ## Installation
 
 ```bash
-npx skillsadd byteark/byteark-skills
+npx skills add byteark/byteark-skills
 ```
 
 Browse all available skills at [skills.sh](https://skills.sh).
@@ -44,7 +44,7 @@ Video management platform for uploading, processing, and delivering video conten
 
 ### byteark-signed-url
 
-Signed URL generation for protecting video and streaming content using the `ark-v2` signing algorithm.
+Signed URL generation for protecting video and streaming content using the ByteArk Signature Version 2 (`ark-v2`) signing algorithm.
 
 **Use when:** implementing URL signing, content protection, or access control for ByteArk video delivery.
 
